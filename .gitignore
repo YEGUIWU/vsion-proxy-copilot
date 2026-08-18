@@ -1,0 +1,11 @@
+node_modules/
+out/
+*.vsix
+*.log
+
+.env
+.env.*
+!.env.example
+
+.vscode/
+.agents/

@@ -1,0 +1,453 @@
+{
+  "name": "vsion-proxy-copilot",
+  "displayName": "Vision Proxy for Copilot",
+  "description": "Multi-model Volcengine Ark provider for Copilot with native multimodal routing and vision proxy fallback.",
+  "version": "0.1.4",
+  "publisher": "yeguiwu",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YEGUIWU/vsion-proxy-copilot.git"
+  },
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.116.0"
+  },
+  "categories": [
+    "AI"
+  ],
+  "keywords": [
+    "vision",
+    "proxy",
+    "copilot",
+    "glm",
+    "doubao",
+    "coding plan",
+    "agent plan"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languageModelChatProviders": [
+      {
+        "vendor": "vsionproxy",
+        "displayName": "Vision Proxy"
+      }
+    ],
+    "commands": [
+      {
+        "command": "vsionproxy.setApiKey",
+        "title": "Vision Proxy: Set Plan API Key"
+      },
+      {
+        "command": "vsionproxy.clearApiKey",
+        "title": "Vision Proxy: Clear Plan API Key"
+      },
+      {
+        "command": "vsionproxy.showStatus",
+        "title": "Vision Proxy: Show Status"
+      }
+    ],
+    "configuration": {
+      "title": "Vision Proxy for Copilot",
+      "properties": {
+        "vsionproxy.agentPlanBaseUrl": {
+          "type": "string",
+          "default": "https://ark.cn-beijing.volces.com/api/plan/v3",
+          "description": "OpenAI-compatible Responses API Base URL for Agent Plan."
+        },
+        "vsionproxy.codingPlanBaseUrl": {
+          "type": "string",
+          "default": "https://ark.cn-beijing.volces.com/api/coding/v3",
+          "description": "OpenAI-compatible Responses API Base URL for Coding Plan."
+        },
+        "vsionproxy.agentPlanApiKey": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Agent Plan API key fallback. Prefer the Vision Proxy: Set Plan API Key command so the key is stored in SecretStorage."
+        },
+        "vsionproxy.codingPlanApiKey": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Coding Plan API key fallback. Prefer the Vision Proxy: Set Plan API Key command so the key is stored in SecretStorage."
+        },
+        "vsionproxy.models": {
+          "type": "array",
+          "markdownDescription": "Models eligible for the Copilot model picker. A model is shown only when its plan API key is configured. The plan field selects the Base URL/API key. Set supportsVision accurately: images go directly to true models and through the configured vision proxy for false models.",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": [
+              "model"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Stable unique model ID used by VS Code. Generated from plan and model when omitted."
+              },
+              "name": {
+                "type": "string",
+                "description": "Name displayed in the Copilot model picker."
+              },
+              "model": {
+                "type": "string",
+                "description": "Exact model name sent to Volcengine Ark."
+              },
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "agentPlan",
+                  "codingPlan"
+                ],
+                "default": "agentPlan",
+                "description": "Subscription and endpoint used for this model."
+              },
+              "family": {
+                "type": "string",
+                "description": "Model family displayed to VS Code."
+              },
+              "version": {
+                "type": "string",
+                "description": "Model version displayed to VS Code."
+              },
+              "maxInputTokens": {
+                "type": "number",
+                "minimum": 1,
+                "default": 262144
+              },
+              "maxOutputTokens": {
+                "type": "number",
+                "minimum": 1,
+                "default": 32768
+              },
+              "supportsVision": {
+                "type": "boolean",
+                "default": false,
+                "description": "Send images directly to this model instead of using the vision proxy."
+              },
+              "supportsReasoning": {
+                "type": "boolean",
+                "default": false,
+                "description": "Send Responses API reasoning.effort and show the reasoning selector."
+              },
+              "reasoningEfforts": {
+                "type": "array",
+                "description": "Optional reasoning levels supported by this model.",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "minimal",
+                    "low",
+                    "medium",
+                    "high",
+                    "max"
+                  ]
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": true,
+                "description": "Show this model in the Copilot model picker."
+              }
+            }
+          },
+          "default": [
+            {
+              "id": "glm-5.2-agent-plan",
+              "name": "GLM 5.2 (Agent Plan)",
+              "model": "glm-5.2",
+              "plan": "agentPlan",
+              "family": "glm",
+              "version": "5.2",
+              "maxInputTokens": 1048576,
+              "maxOutputTokens": 128000,
+              "supportsVision": false,
+              "supportsReasoning": true,
+              "enabled": true
+            },
+            {
+              "id": "doubao-seed-2.0-pro-agent-plan",
+              "name": "Doubao Seed 2.0 Pro (Agent Plan)",
+              "model": "doubao-seed-2.0-pro",
+              "plan": "agentPlan",
+              "family": "doubao",
+              "version": "2.0",
+              "maxInputTokens": 262144,
+              "maxOutputTokens": 128000,
+              "supportsVision": true,
+              "supportsReasoning": true,
+              "enabled": true
+            },
+            {
+              "id": "deepseek-v4-pro-agent-plan",
+              "name": "DeepSeek V4 Pro (Agent Plan)",
+              "model": "deepseek-v4-pro",
+              "plan": "agentPlan",
+              "family": "deepseek",
+              "version": "4-pro",
+              "maxInputTokens": 262144,
+              "maxOutputTokens": 32768,
+              "supportsVision": false,
+              "supportsReasoning": false,
+              "enabled": true
+            },
+            {
+              "id": "deepseek-v4-flash-agent-plan",
+              "name": "DeepSeek V4 Flash (Agent Plan)",
+              "model": "deepseek-v4-flash",
+              "plan": "agentPlan",
+              "family": "deepseek",
+              "version": "4-flash",
+              "maxInputTokens": 1000000,
+              "maxOutputTokens": 384000,
+              "supportsVision": false,
+              "supportsReasoning": true,
+              "reasoningEfforts": [
+                "low",
+                "high",
+                "max"
+              ],
+              "enabled": true
+            },
+            {
+              "id": "doubao-seed-evolving-agent-plan",
+              "name": "Doubao Seed Evolving (Agent Plan)",
+              "model": "doubao-seed-evolving",
+              "plan": "agentPlan",
+              "family": "doubao",
+              "version": "evolving",
+              "maxInputTokens": 262144,
+              "maxOutputTokens": 128000,
+              "supportsVision": true,
+              "supportsReasoning": true,
+              "enabled": true
+            },
+            {
+              "id": "kimi-k3-agent-plan",
+              "name": "Kimi K3 (Agent Plan)",
+              "model": "kimi-k3",
+              "plan": "agentPlan",
+              "family": "kimi",
+              "version": "3",
+              "maxInputTokens": 1000000,
+              "maxOutputTokens": 32768,
+              "supportsVision": true,
+              "supportsReasoning": true,
+              "enabled": true
+            },
+            {
+              "id": "glm-5.3-agent-plan",
+              "name": "GLM 5.3 (Agent Plan)",
+              "model": "glm-5.3",
+              "plan": "agentPlan",
+              "family": "glm",
+              "version": "5.3",
+              "maxInputTokens": 1000000,
+              "maxOutputTokens": 128000,
+              "supportsVision": false,
+              "supportsReasoning": true,
+              "reasoningEfforts": [
+                "low",
+                "high",
+                "max"
+              ],
+              "enabled": true
+            },
+            {
+              "id": "glm-5.2-coding-plan",
+              "name": "GLM 5.2 (Coding Plan)",
+              "model": "glm-5.2",
+              "plan": "codingPlan",
+              "family": "glm",
+              "version": "5.2",
+              "maxInputTokens": 1048576,
+              "maxOutputTokens": 128000,
+              "supportsVision": false,
+              "supportsReasoning": true,
+              "enabled": true
+            },
+            {
+              "id": "doubao-seed-2.0-pro-coding-plan",
+              "name": "Doubao Seed 2.0 Pro (Coding Plan)",
+              "model": "doubao-seed-2.0-pro",
+              "plan": "codingPlan",
+              "family": "doubao",
+              "version": "2.0",
+              "maxInputTokens": 262144,
+              "maxOutputTokens": 128000,
+              "supportsVision": true,
+              "supportsReasoning": true,
+              "enabled": true
+            },
+            {
+              "id": "deepseek-v4-pro-coding-plan",
+              "name": "DeepSeek V4 Pro (Coding Plan)",
+              "model": "deepseek-v4-pro",
+              "plan": "codingPlan",
+              "family": "deepseek",
+              "version": "4-pro",
+              "maxInputTokens": 262144,
+              "maxOutputTokens": 32768,
+              "supportsVision": false,
+              "supportsReasoning": false,
+              "enabled": true
+            },
+            {
+              "id": "deepseek-v4-flash-coding-plan",
+              "name": "DeepSeek V4 Flash (Coding Plan)",
+              "model": "deepseek-v4-flash",
+              "plan": "codingPlan",
+              "family": "deepseek",
+              "version": "4-flash",
+              "maxInputTokens": 1000000,
+              "maxOutputTokens": 384000,
+              "supportsVision": false,
+              "supportsReasoning": true,
+              "reasoningEfforts": [
+                "low",
+                "high",
+                "max"
+              ],
+              "enabled": true
+            },
+            {
+              "id": "glm-5.3-coding-plan",
+              "name": "GLM 5.3 (Coding Plan)",
+              "model": "glm-5.3",
+              "plan": "codingPlan",
+              "family": "glm",
+              "version": "5.3",
+              "maxInputTokens": 1000000,
+              "maxOutputTokens": 128000,
+              "supportsVision": false,
+              "supportsReasoning": true,
+              "reasoningEfforts": [
+                "low",
+                "high",
+                "max"
+              ],
+              "enabled": true
+            },
+            {
+              "id": "ark-code-latest-coding-plan",
+              "name": "Ark Code Latest (Coding Plan)",
+              "model": "ark-code-latest",
+              "plan": "codingPlan",
+              "family": "ark-code",
+              "version": "latest",
+              "maxInputTokens": 262144,
+              "maxOutputTokens": 32768,
+              "supportsVision": false,
+              "supportsReasoning": false,
+              "enabled": true
+            }
+          ]
+        },
+        "vsionproxy.visionModel": {
+          "type": "string",
+          "default": "doubao-seed-2.0-pro",
+          "description": "Vision model used to describe images for models whose supportsVision is false."
+        },
+        "vsionproxy.visionModelPlan": {
+          "type": "string",
+          "enum": [
+            "agentPlan",
+            "codingPlan"
+          ],
+          "default": "agentPlan",
+          "description": "Subscription endpoint and API key used by the vision proxy model."
+        },
+        "vsionproxy.visionPrompt": {
+          "type": "string",
+          "editPresentation": "multilineText",
+          "default": "请详细描述这张图片的所有可见内容，包括：文字（逐字转录）、UI元素、对象、人物、颜色、布局、以及任何相关上下文。返回一段适合插入到纯文本对话中的简洁事实描述，不要编造细节。",
+          "description": "Prompt sent to the vision proxy model."
+        },
+        "vsionproxy.stream": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to stream the final model response."
+        },
+        "vsionproxy.reasoningEffort": {
+          "type": "string",
+          "enum": [
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "max"
+          ],
+          "default": "high",
+          "markdownDescription": "Default reasoning effort for configured models whose supportsReasoning is true."
+        },
+        "vsionproxy.visionReasoningEffort": {
+          "type": "string",
+          "enum": [
+            "minimal",
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "low",
+          "markdownDescription": "Reasoning effort for the vision proxy model."
+        },
+        "vsionproxy.requestTimeoutSeconds": {
+          "type": "number",
+          "default": 300,
+          "minimum": 1,
+          "description": "Maximum idle time in seconds while waiting for upstream response data before retrying."
+        },
+        "vsionproxy.maxRetries": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Number of automatic retries for transient upstream errors."
+        },
+        "vsionproxy.baseUrl": {
+          "type": "string",
+          "default": "",
+          "deprecationMessage": "Use vsionproxy.agentPlanBaseUrl and vsionproxy.codingPlanBaseUrl instead."
+        },
+        "vsionproxy.apiKey": {
+          "type": "string",
+          "default": "",
+          "deprecationMessage": "Use the Set Plan API Key command or the plan-specific API key settings."
+        },
+        "vsionproxy.textModel": {
+          "type": "string",
+          "default": "",
+          "deprecationMessage": "Use vsionproxy.models instead."
+        },
+        "vsionproxy.maxInputTokens": {
+          "type": "number",
+          "default": 1048576,
+          "deprecationMessage": "Configure maxInputTokens on each vsionproxy.models entry."
+        },
+        "vsionproxy.maxOutputTokens": {
+          "type": "number",
+          "default": 128000,
+          "deprecationMessage": "Configure maxOutputTokens on each vsionproxy.models entry."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "test": "npm run compile && node --test test/*.test.js",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.116.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "@vscode/vsce": "^3.9.0"
+  }
+}
